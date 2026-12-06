@@ -1,0 +1,39 @@
+WatchFit Portable LAN — статическая проверка комплекта
+
+01. PASS All required backend/mobile/launcher sources exist
+02. PASS All XML files parse
+03. PASS Android manifest declares Internet permission
+04. PASS Android manifest declares five Health Connect read permissions
+05. PASS Android SDK 36, min SDK 28 and Java 17 configured
+06. PASS Health Connect SDK 1.1.0 dependency configured
+07. PASS AGP 8.9.1 and Gradle 8.11.1 aligned
+08. PASS API listens on all local interfaces 0.0.0.0
+09. PASS Health route /api/health actually tests SQL/H2 SELECT 1
+10. PASS Protected metrics routes require X-API-Key
+11. PASS Health metric numeric type is BigDecimal precision 20 scale 6
+12. PASS Metric upsert distinguishes inserted/updated/duplicates
+13. PASS College SQL server 192.168.0.59 with SQL Authentication prompts
+14. PASS SQL password input uses SecureString prompt
+15. PASS Maven 3.10.2 download has a pinned SHA-512
+16. PASS Firewall rule is limited to LocalSubnet
+17. PASS Local H2 folder is created before first H2 run
+18. PASS Startup refuses to launch if port 8080 already occupied
+19. PASS No ngrok/Cloudflare/Azure tunnel dependencies in launcher
+20. PASS Integration test API key is >=32 chars and shared with tests
+21. PASS Backend integration tests cover DB health, auth, insert/read, dedupe, update
+22. PASS Health Connect filters only Zepp source package
+23. PASS Health Connect period aggregation uses LocalDateTime bounds
+24. PASS Health Connect daily bucket times converted to ISO Instants
+25. PASS Health Connect read paging handles null or empty page token
+26. PASS Android client uploads metrics and reads summary + history
+27. PASS Android UI has test connection, permissions, sync, refresh and dashboard
+28. PASS Android app contains explicit no-cloud LAN limitation
+29. PASS README explains same-network/mobile-data constraint
+30. PASS README documents college server 192.168.0.59 and SQL authentication
+31. PASS README states full Maven/Gradle and real-network test limits
+32. PASS PowerShell scripts are UTF-8 BOM for Windows PowerShell 5.1
+33. PASS Gradle bootstrap verifies official SHA-256 for 8.11.1
+
+ИТОГ: 33/33 PASS
+
+Ограничение: полноценные Maven/Gradle сборки, подключение к SQL Server 192.168.0.59 и реальное соединение с телефоном невозможно проверить из среды подготовки архива. При запуске на Windows Maven автоматически выполнит интеграционные тесты; реальную SQL/LAN-связь проверит стартовый скрипт и Android-клиент.

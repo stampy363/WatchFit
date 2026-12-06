@@ -1,0 +1,5 @@
+Gradle 8.11.1
+Android Gradle Plugin 8.9.1
+Kotlin Android plugin 2.0.21
+JDK 17+
+Android SDK Platform 36

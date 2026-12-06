@@ -1,0 +1,39 @@
+# Android / Gradle
+.gradle/
+**/build/
+**/.gradle/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Android signing keys and secrets
+*.jks
+*.keystore
+keystore.properties
+key.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Java / Maven
+**/target/
+**/out/
+
+# WatchFit local data and secrets
+WatchFitBackend/config/
+WatchFitBackend/data/
+WatchFitBackend/logs/
+WatchFitBackend/tools/
+WatchFitBackend/.env
+WatchFitBackend/.env.*
+
+# General secrets
+.env
+.env.*
+!.env.example
+*.log
