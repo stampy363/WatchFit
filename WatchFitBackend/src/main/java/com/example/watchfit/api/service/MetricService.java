@@ -16,6 +16,7 @@ import java.util.*;
 
 @Service
 public class MetricService {
+
     private final HealthMetricRepository repository;
 
     public MetricService(HealthMetricRepository repository) {
@@ -23,39 +24,52 @@ public class MetricService {
     }
 
     @Transactional
-    public Map<String, Object> saveBatch(SyncBatchRequest request) {
+    public Map<String, Object> saveBatch(
+        String authenticatedProfileId,
+        SyncBatchRequest request
+    ) {
         int inserted = 0;
         int updated = 0;
         int duplicates = 0;
+
         List<Long> ids = new ArrayList<>();
 
         for (MetricRequest metric : request.metrics()) {
+
             String source = metric.sourcePackage() == null
-                    ? "unknown"
-                    : metric.sourcePackage();
+                ? "unknown"
+                : metric.sourcePackage();
 
             String externalId = sha256(
-                    source + "|" + metric.type() + "|" + metric.sourceRecordId()
+                source + "|" + metric.type() + "|" +
+                metric.sourceRecordId()
             );
 
-            // Приводим время к точности микросекунд.
             Instant measuredAt = normalizeTime(metric.measuredAt());
             Instant startAt = normalizeTime(metric.startAt());
 
             Optional<HealthMetricEntity> existing =
-                    repository.findByProfileIdAndExternalId(
-                            request.profileId(), externalId
-                    );
+                repository.findByProfileIdAndExternalId(
+                    authenticatedProfileId,
+                    externalId
+                );
 
             if (existing.isPresent()) {
+
                 HealthMetricEntity entity = existing.get();
 
                 boolean unchanged =
-                        entity.getValue().compareTo(metric.value()) == 0
-                        && Objects.equals(entity.getUnit(), metric.unit())
-                        && Objects.equals(normalizeTime(entity.getMeasuredAt()), measuredAt)
-                        && Objects.equals(normalizeTime(entity.getStartAt()), startAt)
-                        && Objects.equals(entity.getLabel(), metric.label());
+                    entity.getValue().compareTo(metric.value()) == 0
+                    && Objects.equals(entity.getUnit(), metric.unit())
+                    && Objects.equals(
+                        normalizeTime(entity.getMeasuredAt()),
+                        measuredAt
+                    )
+                    && Objects.equals(
+                        normalizeTime(entity.getStartAt()),
+                        startAt
+                    )
+                    && Objects.equals(entity.getLabel(), metric.label());
 
                 if (unchanged) {
                     duplicates++;
@@ -71,14 +85,18 @@ public class MetricService {
                 entity.setLabel(metric.label());
 
                 repository.save(entity);
+
                 ids.add(entity.getId());
                 updated++;
+
                 continue;
             }
 
             HealthMetricEntity entity = new HealthMetricEntity();
 
-            entity.setProfileId(request.profileId());
+            // Never use the profileId supplied by the mobile application.
+            entity.setProfileId(authenticatedProfileId);
+
             entity.setExternalId(externalId);
             entity.setType(metric.type());
             entity.setValue(metric.value());
@@ -95,7 +113,7 @@ public class MetricService {
 
         Map<String, Object> response = new LinkedHashMap<>();
 
-        response.put("profileId", request.profileId());
+        response.put("profileId", authenticatedProfileId);
         response.put("deviceName", request.deviceName());
         response.put("sourceSystem", request.sourceSystem());
         response.put("syncedAt", request.syncedAt());
@@ -109,17 +127,23 @@ public class MetricService {
     }
 
     private Instant normalizeTime(Instant value) {
-        return value == null ? null : value.truncatedTo(ChronoUnit.MICROS);
+        return value == null
+            ? null
+            : value.truncatedTo(ChronoUnit.MICROS);
     }
 
     private String sha256(String value) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")
-                    .digest(value.getBytes(StandardCharsets.UTF_8));
+                .digest(value.getBytes(StandardCharsets.UTF_8));
 
             return HexFormat.of().formatHex(digest);
+
         } catch (Exception e) {
-            throw new IllegalStateException("SHA-256 is unavailable", e);
+            throw new IllegalStateException(
+                "SHA-256 is unavailable",
+                e
+            );
         }
     }
 }

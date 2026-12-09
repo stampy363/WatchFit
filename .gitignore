@@ -37,3 +37,10 @@ WatchFitBackend/.env.*
 .env.*
 !.env.example
 *.log
+
+# WatchFit archives and local backups
+*.rar
+*.zip
+**/backup*/
+**/backups/
+**/backup_*/
