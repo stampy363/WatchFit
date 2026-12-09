@@ -1,6 +1,7 @@
 package com.example.watchfit.api.config;
 
 import com.example.watchfit.api.service.JwtService;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -19,10 +20,24 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    // Не даём Spring Boot запускать ApiKeyFilter дважды
+    // как обычный Servlet Filter и как фильтр Spring Security.
+    @Bean
+    public FilterRegistrationBean<ApiKeyFilter> apiKeyFilterRegistration(
+        ApiKeyFilter apiKeyFilter
+    ) {
+        FilterRegistrationBean<ApiKeyFilter> registration =
+            new FilterRegistrationBean<>(apiKeyFilter);
+
+        registration.setEnabled(false);
+        return registration;
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(
         HttpSecurity http,
-        JwtService jwtService
+        JwtService jwtService,
+        ApiKeyFilter apiKeyFilter
     ) throws Exception {
 
         JwtAuthenticationFilter jwtFilter =
@@ -60,6 +75,10 @@ public class SecurityConfig {
             .addFilterBefore(
                 jwtFilter,
                 UsernamePasswordAuthenticationFilter.class
+            )
+            .addFilterAfter(
+                apiKeyFilter,
+                JwtAuthenticationFilter.class
             );
 
         return http.build();
