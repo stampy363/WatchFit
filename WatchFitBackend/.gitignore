@@ -1,7 +1,7 @@
 target/
 data/
 logs/
-config/
+/config/
 tools/
 *.log
 .env
